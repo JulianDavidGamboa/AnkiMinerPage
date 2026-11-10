@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2e2119" />
+    <title>Anki Miner</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%239e2f23'/%3E%3Ctext x='16' y='23' font-family='Courier New,monospace' font-size='20' font-weight='700' fill='%23f2e7cd' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <h1>Anki Miner</h1>
+          <p id="target" class="target">Cargando configuración…</p>
+        </div>
+      </div>
+      <div class="status">
+        <span class="pill" id="pillAnki">Anki…</span>
+        <span class="pill" id="pillVoice">Voz…</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="deck-stats" aria-labelledby="statsTitle">
+        <div class="stats-head">
+          <h2 id="statsTitle">Tu deck</h2>
+          <span id="statsDeck" class="stats-deck">Mining Words</span>
+          <button id="refreshStats" class="link-button" type="button">Actualizar</button>
+        </div>
+
+        <dl class="stats-row">
+          <div class="stat">
+            <dt>palabras</dt>
+            <dd id="statWords">—</dd>
+          </div>
+          <div class="stat new">
+            <dt>nuevas</dt>
+            <dd id="statNew">—</dd>
+          </div>
+          <div class="stat learning">
+            <dt>en proceso</dt>
+            <dd id="statLearning">—</dd>
+          </div>
+          <div class="stat mature">
+            <dt>aprendidas</dt>
+            <dd id="statMature">—</dd>
+          </div>
+        </dl>
+
+        <div
+          id="statsBar"
+          class="stats-bar"
+          role="img"
+          aria-label="Sin datos del deck"
+        >
+          <span class="seg new" id="segNew"></span>
+          <span class="seg learning" id="segLearning"></span>
+          <span class="seg mature" id="segMature"></span>
+        </div>
+
+        <p id="statsNote" class="stats-note">Leyendo el deck…</p>
+      </section>
+
+      <section class="card">
+        <div class="panel-head">
+          <h2>Nueva ficha</h2>
+          <p class="panel-note">Una palabra y la frase donde la encontraste.</p>
+        </div>
+
+        <div class="field">
+          <label for="word">Palabra <span class="helper">en inglés</span></label>
+          <input id="word" autocomplete="off" spellcheck="false" placeholder="though" />
+          <div id="wordStatusRow" class="word-status-row" hidden>
+            <p id="wordStatus" class="word-status" role="status" aria-live="polite"></p>
+            <button id="wordOpen" class="link-button" type="button" hidden>Ver en Anki</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sentence">
+            Frase <span class="helper" id="charCount">0 / 300</span>
+          </label>
+          <textarea
+            id="sentence"
+            rows="3"
+            maxlength="300"
+            spellcheck="false"
+            placeholder="No matter what I do, though I'm still going to be a father."
+          ></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="voice">Voz</label>
+            <select id="voice"></select>
+          </div>
+          <div class="field">
+            <label for="deck">Deck</label>
+            <input id="deck" readonly />
+          </div>
+        </div>
+
+        <details class="auto-block" id="autoBlock">
+          <summary>
+            Significado y traducción
+            <span class="helper">se autocompletan con Vista previa</span>
+          </summary>
+          <div class="field">
+            <label for="meaning">Significado <span class="helper">campo Meaning · una idea por línea</span></label>
+            <textarea id="meaning" rows="4" placeholder="aunque /ðəʊ/&#10;conj. despite the fact that"></textarea>
+          </div>
+          <div class="field">
+            <label for="translation">Traducción de la frase</label>
+            <textarea id="translation" rows="2" placeholder="Haga lo que haga…"></textarea>
+          </div>
+        </details>
+
+        <div class="cost-row" id="costRow" hidden>
+          <span id="costEstimate" class="cost-estimate"></span>
+        </div>
+
+        <div class="actions">
+          <button id="previewBtn" class="ghost" type="button">
+            Vista previa <kbd>Alt+P</kbd>
+          </button>
+          <button id="addBtn" class="primary" type="button">
+            <span id="addBtnLabel">Añadir a Anki</span> <kbd>Ctrl+Enter</kbd>
+          </button>
+        </div>
+        <p id="formHint" class="form-hint" role="alert"></p>
+
+        <p class="shortcuts">
+          <span><kbd>Alt+1</kbd> escuchar palabra</span>
+          <span><kbd>Alt+2</kbd> escuchar frase</span>
+          <span><kbd>Esc</kbd> limpiar</span>
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Vista previa</h2>
+          <span id="cacheBadge" class="badge" hidden>desde cache</span>
+        </div>
+
+        <div id="previewEmpty" class="empty">
+          Aquí aparecerán los audios, el significado y la traducción.
+          Pulsa <strong>Vista previa</strong> para revisarlos antes de guardar la tarjeta.
+        </div>
+
+        <div id="progressWrap" class="progress" hidden role="status" aria-live="polite">
+          <ol id="progressList">
+            <li id="stageWord">
+              <span class="st-name">Audio de la palabra</span>
+              <span class="st-state" data-state="pendiente">—</span>
+            </li>
+            <li id="stageSentence">
+              <span class="st-name">Audio de la frase</span>
+              <span class="st-state" data-state="pendiente">—</span>
+            </li>
+            <li id="stageText">
+              <span class="st-name">Traducción y significado</span>
+              <span class="st-state" data-state="pendiente">—</span>
+            </li>
+          </ol>
+          <button id="cancelBtn" type="button" class="ghost small">Cancelar</button>
+        </div>
+
+        <div id="previewBody" hidden>
+          <div class="audio-row">
+            <span class="audio-label">Palabra</span>
+            <audio id="wordAudio" controls preload="none" aria-label="Audio de la palabra"></audio>
+          </div>
+          <div class="audio-row">
+            <span class="audio-label">Frase</span>
+            <audio id="sentenceAudio" controls preload="none" aria-label="Audio de la frase"></audio>
+          </div>
+          <div class="preview-block">
+            <span class="audio-label">Significado</span>
+            <div id="meaningPreview" class="meaning"></div>
+          </div>
+          <div class="preview-block">
+            <span class="audio-label">Traducción</span>
+            <div id="translationPreview" class="translation"></div>
+          </div>
+          <ul id="warnings" class="warnings"></ul>
+        </div>
+
+        <div class="history">
+          <h2>Historial</h2>
+          <ul id="history">
+            <li class="empty-item">Todavía no has añadido tarjetas.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

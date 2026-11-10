@@ -1,0 +1,19 @@
+{
+  "name": "anki-miner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minado de oraciones en ingles: ElevenLabs + AnkiConnect",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0"
+  }
+}
