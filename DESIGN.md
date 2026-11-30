@@ -129,7 +129,7 @@ A classic patisserie reduced to its essentials: an ivory page, white panels, one
 
 ## Typography
 
-Both faces are self-hosted in `public/fonts/`; there are no external font requests. Source Sans 3 ships latin, latin-ext and Greek (regular weight) subsets so IPA pronunciation renders in one face.
+Both faces are self-hosted in `public/fonts/`; there are no external font requests. Source Sans 3 ships latin, latin-ext and Greek subsets (400 and 600) so IPA pronunciation renders in one face.
 
 - **Display** (Playfair 500, 26px): product name and the word field.
 - **Heading** (Playfair 500, 20px, sentence case): panel titles.

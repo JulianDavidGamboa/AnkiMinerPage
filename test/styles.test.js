@@ -69,14 +69,17 @@ test('las fuentes son locales y válidas', () => {
 });
 
 test('la fuente del significado cubre los símbolos IPA', () => {
-  const ranges = [...css.matchAll(/@font-face\s*{[^}]*}/g)]
-    .map(([face]) => face)
-    .filter((face) => face.includes('Source Sans 3') && face.includes('font-weight: 400'))
-    .flatMap((face) => [...face.match(/unicode-range:([^;]*)/)[1].matchAll(/U\+(\w+)(?:-(\w+))?/g)])
-    .map(([, from, to = from]) => [parseInt(from, 16), parseInt(to, 16)]);
-  for (const symbol of 'ðəʊɔɑæʃʒŋɡθˈˌː') {
-    const code = symbol.codePointAt(0);
-    assert.ok(ranges.some(([from, to]) => code >= from && code <= to), symbol);
+  // El significado muestra el IPA en negrita (600) y la vista de edición en 400
+  for (const weight of [400, 600]) {
+    const ranges = [...css.matchAll(/@font-face\s*{[^}]*}/g)]
+      .map(([face]) => face)
+      .filter((face) => face.includes('Source Sans 3') && face.includes(`font-weight: ${weight}`))
+      .flatMap((face) => [...face.match(/unicode-range:([^;]*)/)[1].matchAll(/U\+(\w+)(?:-(\w+))?/g)])
+      .map(([, from, to = from]) => [parseInt(from, 16), parseInt(to, 16)]);
+    for (const symbol of 'ðəʊɔɑæʃʒŋɡθˈˌː̩̄̈') {
+      const code = symbol.codePointAt(0);
+      assert.ok(ranges.some(([from, to]) => code >= from && code <= to), `U+${code.toString(16)} en ${weight}`);
+    }
   }
 });
 
